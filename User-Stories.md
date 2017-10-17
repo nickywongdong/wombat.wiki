@@ -1,1 +1,1 @@
-Welcome to the wombat wiki!
+As a user I want to be able to listen to the radio, and see information about the current song. 
