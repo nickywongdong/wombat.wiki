@@ -22,4 +22,4 @@ As a user I want supplemental turn signals and backup lights controlled by the b
 
 As a user I want to see Topographical maps of my surroundings to get a better sense of the terrain
 
-As a user I want to be able to clear my logs so that I can free up space/destroy evidence
+As a user I want to be able to clear my logs so that I can free up space
