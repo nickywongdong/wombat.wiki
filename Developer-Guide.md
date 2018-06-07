@@ -1,5 +1,8 @@
-# Developer Guide
-Axolotl is a completely modular system, with the user interface, data logging system, and media subsystem each managing their own modular components. This guide will explain how these subsystems and subcomponents work, and where to go in order to modify certain things. 
+```
+WARNING: This guide is incomplete; contents may change.
+```
+
+Axolotl is a completely modular system, with the user interface, data logging system, and media subsystems each managing their own subcomponents. This guide will explain how these subsystems and subcomponents work, and where to go in order to modify certain things. Additionally, some insight into our design will be provided, as well as some options explored during development.
 
 __Note:__ This guide assumes you have correctly followed the instructions outlined in the Installation Guide to set up your Jetson TX2 and Raspberry Pis. Please consult the Installation Guide if problems are encountered before attempting modifications or submitting an issue.
 
@@ -16,6 +19,8 @@ __Note:__ It may be easier to use a wired Ethernet connection and/or USB to SSH 
 LTE remains a connectivity option that may be desirable. Use of a Huawei LTE modem connected to the Jetson via Mini-PCIe Express combined with a prepaid US Mobile SIM for IoT devices was considered but not implemented. Adding LTE support may alleviate camera streaming issues due to clock skew between the Jetson and the Raspberry Pis.
 
 ## Data Logging System
+The data logging system is self-contained and can function independently as a black box system. Simply execute `daemon_manager`, and exit it with `SIGINT`.
+
 ### Daemon Manager (`daemon_manager.cpp` and `daemon_manager`)
 The daemon manager manages the entire data logging subsystem of Axolotl. The daemon manager is forked and executed as a child process of main Qt UI process.
 
@@ -35,8 +40,16 @@ Helper process that runs `data_obd_logger.py` as a separate process, allowing fo
 #### `data_obd_logger.py`
 Python script that handles all OBD2 logging. Recompilation is not required after modifying this script.
 
+##### Arguments
+- A command `snapshot` (can be deprecated in future releases, previous designs had `data_obd_logger.py` and `data_obd_dtc.py` written as the same script).
+- A string containing the path to the logging directory (where the OBD2 data and diagnostic trouble codes will be saved).
+- The process ID of its parent data logging daemon process. This allows the Python script to automatically quit when its parent process is killed.
+
 #### `data_obd_dtc.py`
-Python script that handles fetching DTC data from the OBD2 port. Recompilation is not required after modifying this script.
+Python script that handles fetching DTC data from the OBD2 port. DTC data will be saved to the `~/axolotl/` directory for processing and display; a copy will also be added to the current logging directory for future reference. Recompilation is not required after modifying this script.
+
+#### Arguments
+- A string containing the path to the logging directory (where the OBD2 data and diagnostic trouble codes will be saved).
 
 #### Signals
 - `SIGTERM` will command the data logging daemon will close any of its subservient logging processes and exit cleanly.
@@ -49,11 +62,23 @@ Utilizes a CHR-UM6 robot orientation sensor in conjunction with a CHR-UM6 driver
 
 Attempts a serial connection on `/dev/ttyUSB0` in order to access the orientation sensor (waits for confirmation of OBD2 connection success or failure before attempting the connection by checking for the existence of an `obd_log.csv` in the current black box directory). Once the sensor has been accessed, the logger will loop: reading Euler angles from the sensor, converting to degrees, and then appending them to the log. This is done approximately 7 times per second.
 
+#### Arguments
+- A string containing the path to the logging directory (where the AHRS data will be saved).
+
 ### Data Collator (`data_collator.py`)
 Python script that handles the collation of textual data logs after Axolotl exit. Upon exiting Axolotl by tapping X, the Data Collator script will scan for an OBD2 log, and then append AHRS data to each line with the corresponding timestamp, producing a `master_log.csv`. `master_log.csv` will only be generated if there is an `obd_log.csv` file in the current logging directory.
 
-### Dashcam Logging Daemon (`dashcam_logger.cpp` and `dashcamd`)
+#### Arguments
+- A string containing the path to the logging directory (where `master_log.csv` generation will take place).
+
+### Dashcam Daemon (`dashcam_logger.cpp` and `dashcamd`)
 Manages dashcam logging and operates the backup camera after being signaled to do so. Forked and executed as a child process of the daemon manager. Read the __Camera System__ section for more on how cameras work.
+
+#### Arguments
+- A string containing the path to the logging directory (where dashcam footage will be saved).
+- A string containing the daemon's memory management mode, decided by the daemon manager. 
+
+Memory management mode "1" will be passed if the system has not detected an external storage device suitable for the black box; the daemon will automatically clear storage space on internal storage for new dashcam footage if remaining capacity is less than 2GB. Likewise, memory management mode "0" will be passed if external storage is detected; the daemon will not attempt to clear older footage in this situation. 
 
 #### Signals
 - `SIGTERM` will command the dashcam daemon will close any of its subservient logging processes and exit cleanly.
@@ -86,13 +111,14 @@ Camera RPi (client) << 802.11n WiFi >> Jetson TX2 (host) >> LTE Modem/Secondary 
 
 __Note:__ This may address clock skew between the Raspberry Pis and the Jetson, reducing the latency of the camera streams.
 
-### `source/data_logging/rpicameras`
+### `rpidashcams`
 Files in this folder are designed exclusively for managing Raspberry Pi Camera Modules connected to a Raspberry Pi 3 Model B flashed with RaspbianOS. Please run `make` after modifying these files and reboot the Raspberry Pi for the changes to take effect.
 
 #### `bchelper` and `bchelper.cpp`
 Helper process that runs a `gst-launch-1.0` command and closes the backup camera pipeline. Modify these properties of the backup camera stream here:
 - Bitrate
 - Resolution (Width & Height, independently)
+- Frame Rate
 - Horizontal/Vertical Flip
 - Port (default 9003)
 - Streaming methodology (note, changing this will require doing the same on `backup_camera_helper.cpp` and `make`ing its corresponding executable `backup_camera_helper` on the Jetson).
@@ -104,4 +130,21 @@ __Note:__ Only the front dashcam is used as of 1.0 release.
 
 #### `rpi1dcd.cpp`, `rpi1dcd`, `rpi2dcd.cpp`, `rpi2dcd`
 Camera daemons that automatically run on the Raspberry Pi controlling the front camera (`rpi1dcd.cpp`) and rear camera (`rpi2dcd.cpp`) after boot into Raspbian. These programs essentially function as a Bluetooth server, accepting a connection from the Jetson and then executing commands involving the camera helpers based on the Bluetooth command received.
+
+### `source/data_logging`
+#### `backup_camera_helper.cpp` and `backup_camera_helper`
+Helper process that opens the pipeline for the backup camera.
+
+##### Arguments
+- A string describing the port to be used by the backup camera.
+- A string describing the run type (deprecated, previously `backup_camera_helper` and `record_helper` were one program).
+- A string containing the path to the logging directory (deprecated, previously `backup_camera_helper` and `record_helper` were one program).
+
+#### `record_helper.cpp` and `record_helper`
+Helper process that opens the pipeline for the dashcam(s). This helper can open either the front or rear dashcam pipelines, simply specify the desired port (the corresponding programs in `rpidashcams` must then stream to that port).
+
+##### Arguments
+- A string describing the port to be used by the dashcam.
+- A string describing the run type (deprecated, previously `backup_camera_helper` and `record_helper` were one program).
+- A string containing the path to the logging directory (where dashcam footage will be saved).
 
