@@ -7,11 +7,11 @@ Axolotl is a completely modular system, with the user interface, data logging sy
 __Note:__ This guide assumes you have correctly followed the instructions outlined in the Installation Guide to set up your Jetson TX2 and Raspberry Pis. Please consult the Installation Guide if problems are encountered before attempting modifications or submitting an issue.
 
 # Connectivity
-Axolotl uses the Jetson's WiFi antennas to broadcast an 802.11n AP network at 2.4GHz; AP WiFi mode is __required__ for camera functionality. WiFi is managed by two scripts in the `source/data_logging/wmanager` directory: `set_ap_n.sh` and `set_client.sh`.
+Axolotl uses the Jetson's WiFi antennas to broadcast an 802.11n AP network at 2.4GHz; AP WiFi mode is __required__ for camera functionality. Similarly, the Raspberry Pis controlling the camera modules __must__ be connected to the Jetson's AP network to broadcast their streams. The WiFi __must__ connect before streams are started, otherwise corrupt dashcam footage and backup camera feeds may result.
 
-Similarly, the Raspberry Pis controlling the camera modules __must__ be connected to the Jetson's AP network to broadcast their streams. The WiFi __must__ connect before streams are started, otherwise corrupt dashcam footage and backup camera feeds may result.
-
-`set_ap_n.sh` puts the Jetson in AP WiFi host mode, `set_client.sh` puts the Jetson in default client mode. Only use `set_client.sh` if wireless internet connection is desired for development/debugging. Otherwise, return the Jetson to host mode with `set_ap_n.sh`.
+The Jetson's WiFi is managed by two scripts in the `source/data_logging/wmanager` directory:
+- `set_ap_n.sh` puts the Jetson in AP WiFi host mode.
+- `set_client.sh` puts the Jetson in default client mode. Only use `set_client.sh` if wireless internet connection is desired for development/debugging. Otherwise, return the Jetson to host mode with `set_ap_n.sh`.
 
 __Note:__ It may be easier to use a wired Ethernet connection and/or USB to SSH into the Jetson TX2 Development Kit and/or the Raspberry Pis for development.
 
@@ -115,7 +115,9 @@ __Note:__ This may address clock skew between the Raspberry Pis and the Jetson, 
 Files in this folder are designed exclusively for managing Raspberry Pi Camera Modules connected to a Raspberry Pi 3 Model B flashed with RaspbianOS. Please run `make` after modifying these files and reboot the Raspberry Pi for the changes to take effect.
 
 ### `bchelper` and `bchelper.cpp`
-Helper process that runs a `gst-launch-1.0` command and closes the backup camera pipeline. Modify these properties of the backup camera stream here:
+Helper process that runs a `gst-launch-1.0` command and closes the backup camera pipeline. 
+
+Modify these properties of the backup camera stream here:
 - Bitrate
 - Resolution (Width & Height, independently)
 - Frame Rate
@@ -124,7 +126,15 @@ Helper process that runs a `gst-launch-1.0` command and closes the backup camera
 - Streaming methodology (note, changing this will require doing the same on `backup_camera_helper.cpp` and `make`ing its corresponding executable `backup_camera_helper` on the Jetson).
 
 ### `c1helper.cpp`, `c1helper`, `c2helper.cpp`, `c2helper`
-Helper processes that run a `gst-launch-1.0` command and closes the camera pipelines for the front dashcam (`c1helper`) and rear dashcam (`c2helper`). These programs are virtually identical to `bc_helper` (with the same modifiable properties), but use different ports (port 9001 for `c1helper`, port 9002 for `c2helper`).
+Helper processes that run a `gst-launch-1.0` command and closes the camera pipelines for the front dashcam (`c1helper`) and rear dashcam (`c2helper`). These programs are virtually identical to `bc_helper`, but use different ports (port 9001 for `c1helper`, port 9002 for `c2helper`). 
+
+Modify these properties of the dashcam stream(s) here:
+- Bitrate
+- Resolution (Width & Height, independently)
+- Frame Rate
+- Horizontal/Vertical Flip
+- Port (default 9001 for front dashcam, 9002 for rear dashcam)
+- Streaming methodology (note, changing this will require doing the same on `record_helper.cpp` and `make`ing its corresponding executable `record_helper` on the Jetson).
 
 __Note:__ Only the front dashcam is used as of 1.0 release.
 
@@ -141,7 +151,12 @@ Helper process that opens the pipeline for the backup camera.
 - A string containing the path to the logging directory (deprecated, previously `backup_camera_helper` and `record_helper` were one program).
 
 ### `record_helper.cpp` and `record_helper`
-Helper process that opens the pipeline for the dashcam(s). This helper can open either the front or rear dashcam pipelines, simply specify the desired port (the corresponding programs in `rpidashcams` must then stream to that port).
+Helper process that opens the pipeline for the dashcam(s). This helper can open either the front or rear dashcam pipelines, simply specify the desired port (the corresponding programs in `rpidashcams` must then stream to that port). 
+
+The following dashcam footage properties may be modified here:
+- Maximum file size (default time-limited by 5-minute chunks)
+- Naming scheme (default "front_dashcam<segment number>.mp4")
+- File format (default .mp4)
 
 #### Arguments
 - A string describing the port to be used by the dashcam.
