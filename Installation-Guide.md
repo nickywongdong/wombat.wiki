@@ -23,7 +23,7 @@ Only do the following if using Raspberry Pis that were not delivered with the pr
 Whilst logged into the `pi` profile of Raspberry Pi:
 
 1. Clone this repository in the home directory. The repository path should be: `/home/pi/wombat/`.
-- Or, if setting up NOOBS on the Raspberry Pi, download the `rpidashcams` folder and save it to path `/home/pi/wombat/source/data_logging` (creating any directories that don't already exist).
+- Or, if setting up NOOBS on the Raspberry Pi, download the `rpidashcams` folder and save it to path `/home/pi/wombat/source/data_logging` (creating any directories that don't already exist) to make it easier for yourself.
 2. Navigate to the `/source/data_logging/rpidashcams` directory and execute `make`.
 3. Navigate to the `/home/pi/.config/autostart` directory and create the file: `axolotl_startup.desktop` (create any directories that don't already exist).
   - This file should contain the below:
@@ -48,6 +48,8 @@ Whilst logged into the `pi` profile of Raspberry Pi:
   }
   ````
 6. Run `sudo reboot` on the Raspberry Pi.
+
+__Note:__ please make sure that `make` is executed on the Raspberry Pi so that the resulting executables are compiled for ARM.
 
 Whilst logged into the `nvidia` profile of the Jetson:
 1. Determine the MAC address of each Raspberry Pi, and replace the first two MAC addresses in `bluetooth_addresses` with those addresses.
