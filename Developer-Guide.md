@@ -1,12 +1,17 @@
 # Developer Guide
-Axolotl is a completely modular system, with the user interface, data logging system, and media serving subsystems, each with their own modular components.
+Axolotl is a completely modular system, with the user interface, data logging system, and media subsystem each managing their own modular components.
 
 ## Connectivity
 Axolotl uses the Jetson's WiFi antennas to broadcast an 802.11n AP network at 2.4GHz; AP WiFi mode is __required__ for camera functionality. WiFi is managed by two scripts in the `source/data_logging/wmanager` directory: set_ap_n.sh and set_client.sh.
 
+Similarly, the Raspberry Pis controlling the camera modules __must__ be connected to the Jetson's AP network to broadcast their streams. The WiFi __must__ connect before streams are started, otherwise corrupt dashcam footage and backup camera feeds may result.
+
 __set_ap_n.sh__ puts the Jetson in AP WiFi host mode, __set_client.sh__ puts the Jetson in default client mode. Only use __set_client.sh__ if wireless internet connection is desired for development/debugging. Otherwise, return the Jetson to host mode with __set_ap_n.sh__.
 
-It may be easier to use a wired Ethernet connection and/or USB to SSH into the Jetson TX2 Development Kit for development.
+__Note:__ It may be easier to use a wired Ethernet connection and/or USB to SSH into the Jetson TX2 Development Kit and/or the Raspberry Pis for development.
+
+### LTE
+LTE remains a connectivity option that may be desirable. Use of a Huawei LTE modem connected to the Jetson via Mini-PCIe Express combined with a prepaid US Mobile SIM for IoT devices was considered but not implemented. Adding LTE support may alleviate camera streaming issues due to clock skew between the Jetson and the Raspberry Pis.
 
 ## Data Logging System
 ### Daemon Manager
@@ -14,12 +19,12 @@ This subprogram manages the entire data logging subsystem of Axolotl. The daemon
 
 On execution, the daemon manager builds the black box directory for the current boot cycle and initializes the data logging and dashcam daemons.
 
-After the daemons have been initialized, the daemon manager will act as backup camera manager, automatically turning the backup camera on or off based on the value of gpio298.
+After the daemons have been initialized, the daemon manager will act as backup camera manager, automatically turning the backup camera on or off based on the value of gpio298 (1 = on, 0 = off).
 
 The daemon manager also kills the data logging and dashcam daemons properly upon exiting Axolotl, assembling the master_log.csv after both daemons have been successfully exited.
 
 ### Data Logging Daemon
-This subprogram manages OBD2 and AHRS logging. The data logging daemon is forked and executed as a child process of the daemon manager process.
+This program manages OBD2 and AHRS logging. The data logging daemon is forked and executed as a child process of the daemon manager process.
 
 #### data_obd_logger.py
 This script handles all OBD2 logging. Recompilation is not required after modifying this script.
@@ -28,11 +33,15 @@ This script handles all OBD2 logging. Recompilation is not required after modify
 This script handles fetching DTC data from the OBD2 port. Recompilation is not required after modifying this script.
 
 ## Camera System
+__Note:__ Camera streaming uses gstreamer. Unfamiliar with gstreamer? There's a handy gstreamer crash course [here](http://processors.wiki.ti.com/index.php/Example_GStreamer_Pipelines).
+
 ### Design
 #### Implemented
 The Jetson broadcasts a 802.11n WiFi access point, and the cameras connect to it.
 
 Camera RPi (client) >> 802.11n WiFi >> Jetson TX2 (host)
+
+The Jetson must "open" the pipeline on a port by executing a gst-launch-1.0 command before a Raspberry Pi executes a corresponding gst-launch-1.0 command on that port to "close" the pipeline. Video stream only starts after the pipeline has been "closed" (this terminology will be used throughout this guide).
 
 #### Theoretical, Type 1
 The cameras broadcast streams to the Jetson via peer-to-peer WiFi, leaving the Jetson free to connect to the internet via a smartphone hotspot, router, or modem.
@@ -46,5 +55,28 @@ Camera RPi (client) << 802.11n WiFi >> Jetson TX2 (host) >> LTE Modem/Secondary 
 
 __Note:__ This may address clock skew between the Raspberry Pis and the Jetson, reducing the latency of the camera streams.
 
-### rpicameras
-Files in this folder are designed exclusively for use on a Raspberry Pi 3 Model B flashed with RaspbianOS.
+### source/data_logging/rpicameras
+Files in this folder are designed exclusively for managing Raspberry Pi Camera Modules connected to a Raspberry Pi 3 Model B flashed with RaspbianOS. Please run `make` after modifying these files and reboot the Raspberry Pi for the changes to take effect.
+
+#### bchelper and bchelper.cpp
+Helper process that runs a gst-launch-1.0 command and closes the backup camera pipeline. Modify these properties of the backup camera stream here:
+- Bitrate
+- Resolution (Width & Height, independently)
+- Horizontal/Vertical Flip
+- Port (default 9003)
+- Streaming methodology (note, changing this will require doing the same on backup_camera_helper.cpp and its corresponding executable on the Jetson).
+
+#### c1helper.cpp, c1helper, c2helper.cpp, c2helper
+Helper processes that run a gst-launch-1.0 command and closes the camera pipelines for the front dashcam (c1helper) and rear dashcam (c2helper). These programs are virtually identical to bc_helper (with the same modifiable properties), but use different ports (port 9001 for c1helper, port 9002 for c2helper).
+
+__Note:__ Only the front dashcam is used as of 1.0 release.
+
+#### rpi1dcd.cpp, rpi1dcd, rpi2dcd.cpp, rpi2dcd
+Camera daemons that automatically run on the Raspberry Pi controlling the front camera (rpi1dcd.cpp) and rear camera (rpi2dcd.cpp) after boot into Raspbian. These programs essentially function as a Bluetooth server, accepting a connection from the Jetson and then executing commands involving the camera helpers based on the Bluetooth command received.
+
+## AHRS
+AHRS utilizes a CHR-UM6 robot orientation sensor in conjunction with its corresponding driver, implemented in C++. 
+
+
+
+
