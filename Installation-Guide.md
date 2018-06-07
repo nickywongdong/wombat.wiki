@@ -49,10 +49,10 @@ Whilst logged into the `pi` profile of Raspberry Pi:
   ````
 6. Run `sudo reboot` on the Raspberry Pi.
 
-__Note:__ please make sure that `make` is executed on the Raspberry Pi so that the resulting executables are compiled for ARM.
-
 Whilst logged into the `nvidia` profile of the Jetson:
 1. Determine the MAC address of each Raspberry Pi, and replace the first two MAC addresses in `bluetooth_addresses` with those addresses.
+
+__Note:__ please make sure that any and all compilation for the Raspberry Pi programs are completed on the Raspberry Pi. This will ensure that the resulting executables are compiled for the Raspberry Pi's ARM processor.
 
 # For Fresh Installs
 Before running a fresh installation of Axolotl, navigate to the `/home/nvidia/wombat/source/data_logging/wmanager` directory on the Jetson and execute `sudo ./set_ap_n`.
