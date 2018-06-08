@@ -6,7 +6,7 @@ The infotainment system will become responsive again after 10 seconds, regardles
 The current segment of dashcam footage may be corrupted if Axolotl is running and the system enters standby mode (negotiation with the dashcam logger does not occur on deep sleep).
 
 # Why am I unable to get a fix with the GPS chip?
-You're likely running on L4T R28.1, which requires the use of an experimental driver to enumerate the GPS chip. Upgrading to L4T R28.2 should solve this problem. Otherwise, check your GPS chip's connection.
+You're likely running on L4T R28.1, which requires the use of an experimental driver to enumerate the GPS chip. Upgrading to L4T R28.2 should solve this problem. Otherwise, check your GPS chip's connection, and make sure your antenna is properly connected and unobstructed.
 
 # Why is my dashcam footage corrupt (or what if it contains no playable streams)?
 The Raspberry Pi camera controllers may have booted before the Jetson and were unable to connect to the Jetson's AP network to broadcast their stream. Cycling the power of the Raspberry Pis while the Jetson is on should alleviate the problem.
