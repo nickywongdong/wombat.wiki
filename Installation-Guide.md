@@ -90,6 +90,9 @@ __Note:__ Some unexpected behavior may occur during system sleep.
 # Camera Mounting
 Each RaspberryPi should be connected to a USB power source that provides at least 5V and 1.2A. A 12V car adapter supplying 2.4A of current is recommended at minimum.
 
+# Vehicle Speaker Integration
+It is recommended to use an external stereo sound card adapter to connect the NVIDIA Jetson TX2's audio output with the auxiliary input of your vehicle. This will allow all system audio output to be sent to your vehicle and controlled by your vehicle's volume knob, whilst also allowing for auxiliary media input into the Jetson itself from an aux-capable media device. An inexpensive USB external stereo sound card adapter can be found [here](https://www.aliexpress.com/item/Aluminum-USB-External-Stereo-7-1-Channel-Sound-Card-Adapter-with-3-5mm-Aux-Out/32732531393.html).
+
 # Using External Storage
 USB drives or SD cards are recommended for external storage. When connecting an external storage device to the system, make sure the storage device is formatted in a format compatible with Ubuntu 16.04.
 
