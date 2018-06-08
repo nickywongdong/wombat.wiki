@@ -12,9 +12,20 @@ Whilst logged into the `nvidia` profile of the Jetson:
 3.  Run the following install scripts with sudo privileges:
     - In the `source/navigation/acm` directory, run: `sudo ./installCDCACM.sh`.
     - In the `source/install_tools` directory, run: `sudo ./installdep_media.sh`, `sudo ./installdep_ui.sh`, and `sudo ./installdep_data.sh`. The Jetson will now reboot after `installdep_data.sh` has finished executing.
-4.  Build the infotainment system by navigating into the `source/install_tools` directory and running `sudo ./install_builder.sh`.
-5.  Acquire the maps binary for your region [here](http://maps3.navit-project.org). Name this binary `namaps.bin` and move the maps binary to the `/home/nvidia/axolotl/maps` folder on the Jetson (create any intermediate directories that don't exist).
+4. Acquire the maps binary for your region [here](http://maps3.navit-project.org). 
+5. Rename the downloaded binary `namaps.bin` and move the binary to the `/home/nvidia/axolotl/maps` folder on the Jetson (create any intermediate directories that don't exist).
 
+## Building the Infotainment System
+### Building with QtCreator
+1. Open the project file `axolotl.pro` in the folder `wombat/source/Axolotl1.1` with QtCreator. QtCreator should already have been installed with the install script.
+2. In QtCreator, select "debug" as the release mode and select "Build Project".
+
+### Building via Terminal
+1. Build the infotainment system by navigating into the `source/install_tools` directory and running `sudo ./install_builder.sh`.
+
+After the project has been built, an executable named `Axolotl` should appear in a folder labeled `build-axolotl-KitRules-Debug`. Building from Terminal will also add a symlink to `Axolotl` on the desktop.
+
+## Streamlining Bootup
 In Ubuntu system settings, set the `nvidia` profile to auto-login on boot. Additionally, add the `nvidia` user to the `sudoers` file, and ensure that `nvidia` gets no-password access to `sudo`.
 
 # Raspberry Pi
