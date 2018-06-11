@@ -23,7 +23,7 @@ Cycling the power of the Raspberry Pis while the Jetson is on should alleviate t
 # Where is my master_log.csv?
 A master data log with all AHRS data associated with the appropriate OBD time slots will only be assembled upon exiting Axolotl. 
 
-Please close Axolotl using the X button and not attempting process kill from the command line by the `kill` command or otherwise.
+Please close Axolotl using the X button and do not attempt process kill from the command line by the `kill` command or otherwise.
 
 # Why are OBD logs not being produced even with a Bluetooth dongle connected?
 The OBD2 dongle may not be paired and connected correctly. Please try the connection using third-party OBD2 software ([OBD Auto Doctor](https://www.obdautodoctor.com/download?) is a good one). 
