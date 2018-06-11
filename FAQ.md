@@ -4,7 +4,9 @@ This is perfectly normal behavior. The infotainment system will block and wait f
 The infotainment system will become responsive again after 10 seconds, regardless of whether a Bluetooth device is connected or not.
 
 # Why are some segments of dashcam footage corrupt on system sleep/shutoff?
-The current segment of dashcam footage may be corrupted if Axolotl is running and the system enters standby mode (negotiation with the dashcam logger does not occur on deep sleep).
+The current segment of dashcam footage may be corrupted if Axolotl is running and the system enters standby mode (negotiation with the dashcam logger does not occur on deep sleep, as these are fundamentally different subsystems).
+
+__Note:__ There is work in progress to integrate the deep sleep watcher into the main UI thread, allowing for sleep mode to toggle the data logging system off. Until then, make sure to exit Axolotl correctly by tapping on the red X.
 
 # Why am I unable to get a fix with the GPS chip?
 You're likely running on L4T R28.1, which requires the use of an experimental driver to enumerate the GPS chip. Upgrading to L4T R28.2 should solve this problem. 
