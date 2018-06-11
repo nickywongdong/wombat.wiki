@@ -93,6 +93,19 @@ Each RaspberryPi should be connected to a USB power source that provides at leas
 # Vehicle Speaker Integration
 It is recommended to use an external stereo sound card adapter to connect the NVIDIA Jetson TX2's audio output with the auxiliary input of your vehicle. This will allow all system audio output to be sent to your vehicle and controlled by your vehicle's volume knob, whilst also allowing for auxiliary media input into the Jetson itself from an aux-capable media device. An inexpensive USB external stereo sound card adapter can be found [here](https://www.aliexpress.com/item/Aluminum-USB-External-Stereo-7-1-Channel-Sound-Card-Adapter-with-3-5mm-Aux-Out/32732531393.html).
 
+# FM Antenna Integration
+Please use a USB-based FM antenna. This antenna simply needs to be connected to the Jetson before you attempt configuration of GQRX.
+
+# Configuration
+## GQRX
+...
+
+## VLC
+...
+
+## WiFi
+...
+
 # Using External Storage
 USB drives or SD cards are recommended for external storage. When connecting an external storage device to the system, make sure the storage device is formatted in a format compatible with Ubuntu 16.04.
 
