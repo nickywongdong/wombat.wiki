@@ -98,13 +98,15 @@ Please use a USB-based FM antenna. This antenna simply needs to be connected to 
 
 # Configuration
 ## GQRX
-...
+Launch GQRX from the Ubuntu applications drawer. If launched for the first time GQRX will ask you for your antenna. Find your USB antenna and click OK. Afterwards, access View menu and ensure that RDS is checked. Ensure a "RDS" tab is visible in the lower right hand corner of GQRX before exiting.
 
 ## VLC
-...
+Launch VLC from the Ubuntu applications drawer, configure as normal. Exit VLC after the VLC media player opens and the layout is to your liking.
 
 ## WiFi
-...
+Execute the WiFi script: `set_ap_n.sh` with `sudo` privileges. This file is located in the `source/data_logging/wmanager` directory.
+
+__Note:__ The Jetson will no longer be able to access a WiFi network at this point. If you wish to return WiFi to its original client-mode settings, execute the `set_client.sh` script in the same directory.
 
 # Using External Storage
 USB drives or SD cards are recommended for external storage. When connecting an external storage device to the system, make sure the storage device is formatted in a format compatible with Ubuntu 16.04.
