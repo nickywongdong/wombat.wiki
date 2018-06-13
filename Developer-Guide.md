@@ -1,7 +1,3 @@
-```
-WARNING: This guide is incomplete; contents may change.
-```
-
 Axolotl is a completely modular system, with the user interface, data logging system, and media subsystems each managing their own subcomponents. This guide will explain how these subsystems and subcomponents work, and where to go in order to modify certain things. Additionally, some insight into our design will be provided, as well as some options explored during development.
 
 __Note:__ This guide assumes you have correctly followed the instructions outlined in the __Installation Guide__ to set up your Jetson TX2 and Raspberry Pi(s). Please consult the Installation Guide if problems are encountered before attempting modifications or submitting an issue.
