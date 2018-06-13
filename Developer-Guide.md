@@ -169,3 +169,7 @@ The following dashcam footage properties may be modified here:
 - A string describing the run type (deprecated, previously `backup_camera_helper` and `record_helper` were one program).
 - A string containing the path to the logging directory (where dashcam footage will be saved).
 
+# UI
+UI files are located in `Axolotl1.1`. Each `.ui` file correlates to an interface's internal stylesheet and layout, whereas each `.cpp` correlates to functionality embedded within that interface. There is one `.ui`, `.h`, and `.cpp` for each tab in the graphical user interface.
+
+Please use QtCreator to work on these files. Documentation on QtCreator can be found [here](http://doc.qt.io/qtcreator/index.html).
