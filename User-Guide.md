@@ -3,6 +3,12 @@ Distracted driving may lead to accidents. Please obey all traffic laws and do no
 
 By continuing to use our system, you agree to these terms.
 
+# Launching Axolotl
+Launch Axolotl by double-tapping on the `Axolotl` symlink on the desktop after installation. If the symlink is not present, open the folder `~/wombat/source/build-axolotl-KitRules-Debug` and run the `Axolotl` application.
+
+# Exiting Axolotl
+Improperly exiting Axolotl may result in corrupted data logs. To exit Axolotl properly, tap on the red X button in the upper left hand corner of the main window.
+
 # Navigation
 The navigation tab simply contains the Navit navigation system. This system functions similar to how Garmin navigation systems do.
 
@@ -77,3 +83,10 @@ By default, VLC will display the `Music` folder at `/home/nvidia/Music`.
 
 ## Playing Media from External Storage
 VLC will automatically display media on an external storage volume if there is one connected. Media on the external storage volume must be saved in a folder labeled `Music` folder at the base level of the external storage volume.
+
+# Accessing Data Logs
+Data logs should automatically be saved to an external storage device named `AXOLOTLDCV` if you have one connected. Accessing the data logs is as simple as disconnecting the storage device, connecting it your computer, and downloading the files in the directory `axolotl/data` located on the storage device. If an external drive is not connected, you may access the data from the Jetson's Linux file manager by navigating to `~/axolotl/data`.
+
+Data logs are saved in individual folders named based off of the time and date of their creation. Each data log should consist of an `obd_log.csv`, `ahrs_log.csv`, `master_log.csv`, `dtcs` (if DTCs have been fetched during that boot cycle), and `front_dashcamX.mp4` files, where X represents the segment number of that particular snippet of dashcam footage.
+
+Please refer to the Data Formatting article on how the data is formatted.
