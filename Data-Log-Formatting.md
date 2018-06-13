@@ -56,3 +56,9 @@ From left to right:
 | Pitch | Degrees |
 | Roll | Degrees |
 | Yaw | Degrees |
+
+# DTCs
+DTCs are displayed as code number and code meaning, listed as tuple list, one per line.
+
+# Dashcam Footage
+Dashcam footage is saved in 5-minute segments in the `.mp4` format. The number following `front_dashcam` in the dashcam files' names indicates the segment number of that dashcam video. The date and time of the video file's creation correlates to the exact date and time of which video capture began.
